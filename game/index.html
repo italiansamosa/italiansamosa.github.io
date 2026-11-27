@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Games · Farhan Ashraf</title>
+  <meta name="description" content="Snake and Tic-tac-toe, playable right in the browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3EFA%3C/text%3E%3C/svg%3E">
+  <script>
+    try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html"><span class="monogram">FA</span>Farhan Ashraf</a>
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light and dark mode" title="Toggle theme">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap game-wrap">
+    <a class="back-link" href="../index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back home
+    </a>
+    <h1>Have some <span class="gradient-text">fun</span></h1>
+
+    <div class="tabs" role="tablist" aria-label="Games">
+      <button class="tab" role="tab" id="tab-snake" aria-controls="panel-snake" aria-selected="true">Snake</button>
+      <button class="tab" role="tab" id="tab-ttt" aria-controls="panel-ttt" aria-selected="false">Tic-tac-toe</button>
+    </div>
+
+    <!-- ===================== SNAKE ===================== -->
+    <section class="game-panel" id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
+      <p class="game-help">Eat the dots, don't hit the walls or yourself. Move with <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. On a phone, swipe or use the arrows below.</p>
+      <div class="game-card">
+        <div class="hud">
+          <span>Score <b id="snake-score">0</b></span>
+          <span>Best <b id="snake-best">0</b></span>
+        </div>
+        <canvas class="game-canvas" id="snake" tabindex="0" aria-label="Snake game. Press Space to start."></canvas>
+      </div>
+      <div class="dpad" aria-label="Direction buttons">
+        <button type="button" data-dir="up" aria-label="Up">▲</button>
+        <button type="button" data-dir="left" aria-label="Left">◀</button>
+        <button type="button" data-dir="down" aria-label="Down">▼</button>
+        <button type="button" data-dir="right" aria-label="Right">▶</button>
+      </div>
+    </section>
+
+    <!-- ===================== TIC-TAC-TOE ===================== -->
+    <section class="game-panel" id="panel-ttt" role="tabpanel" aria-labelledby="tab-ttt" hidden>
+      <p class="game-help">You're <b>X</b>, the computer is <b>O</b>. Get three in a row.</p>
+      <div class="game-card ttt-card">
+        <div class="hud">
+          <span>You <b id="ttt-you">0</b></span>
+          <span>Draws <b id="ttt-draws">0</b></span>
+          <span>Computer <b id="ttt-cpu">0</b></span>
+        </div>
+        <div class="ttt-status" id="ttt-status" aria-live="polite">Your move</div>
+        <div class="ttt-board" id="ttt-board"></div>
+        <div class="ttt-controls">
+          <div class="segmented" role="radiogroup" aria-label="Difficulty">
+            <button type="button" role="radio" data-level="easy" aria-checked="true">Easy</button>
+            <button type="button" role="radio" data-level="hard" aria-checked="false">Hard</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="ttt-new">New game</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Farhan Ashraf</div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    document.querySelector(".theme-toggle").addEventListener("click", function () {
+      var root = document.documentElement;
+      var current = root.dataset.theme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var next = current === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+
+    function palette() {
+      var s = getComputedStyle(document.documentElement);
+      function v(name, fallback) { return s.getPropertyValue(name).trim() || fallback; }
+      return {
+        text: v("--text", "#0f172a"), muted: v("--muted", "#5b6474"), border: v("--border", "rgba(0,0,0,.1)"),
+        accent: v("--accent", "#2563eb"), accent2: v("--accent-2", "#7c3aed")
+      };
+    }
+    function store(key, value) {
+      try {
+        if (value === undefined) return parseInt(localStorage.getItem(key), 10) || 0;
+        localStorage.setItem(key, String(value));
+      } catch (e) { return 0; }
+    }
+  </script>
+
+  <!-- Tabs -->
+  <script>
+    var Tabs = (function () {
+      var tabs = { snake: document.getElementById("tab-snake"), ttt: document.getElementById("tab-ttt") };
+      var panels = { snake: document.getElementById("panel-snake"), ttt: document.getElementById("panel-ttt") };
+      var active = "snake";
+      function show(name) {
+        active = name;
+        Object.keys(tabs).forEach(function (k) {
+          tabs[k].setAttribute("aria-selected", String(k === name));
+          panels[k].hidden = k !== name;
+        });
+        if (history.replaceState) history.replaceState(null, "", "#" + (name === "ttt" ? "tictactoe" : "snake"));
+        if (name !== "snake" && window.Snake) Snake.pause();
+      }
+      tabs.snake.addEventListener("click", function () { show("snake"); });
+      tabs.ttt.addEventListener("click", function () { show("ttt"); });
+      return { show: show, active: function () { return active; } };
+    })();
+  </script>
+
+  <!-- Snake -->
+  <script>
+    var Snake = (function () {
+      var N = 20, CELL = 24, SIZE = N * CELL;
+      var cv = document.getElementById("snake");
+      var ctx = cv.getContext("2d");
+      var scoreEl = document.getElementById("snake-score");
+      var bestEl = document.getElementById("snake-best");
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = SIZE * dpr; cv.height = SIZE * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var best = store("snakeBest");
+      var state = "ready", snake, dir, queue, food, score, stepMs, acc, newBest;
+
+      function reset() {
+        snake = [{ x: 6, y: 10 }, { x: 5, y: 10 }, { x: 4, y: 10 }];
+        dir = { x: 1, y: 0 }; queue = [];
+        score = 0; stepMs = 130; acc = 0; newBest = false;
+        placeFood(); hud();
+      }
+      function hud() { scoreEl.textContent = score; bestEl.textContent = best; }
+      function placeFood() {
+        var free = [];
+        for (var x = 0; x < N; x++) for (var y = 0; y < N; y++)
+          if (!snake.some(function (s) { return s.x === x && s.y === y; })) free.push({ x: x, y: y });
+        food = free[(Math.random() * free.length) | 0];
+      }
+
+      function start() {
+        if (state === "playing") return;
+        if (state !== "paused") reset();
+        state = "playing";
+        cv.focus({ preventScroll: true });
+      }
+      function pause() { if (state === "playing") state = "paused"; }
+      function over() {
+        state = "over";
+        if (score > best) { best = score; newBest = true; store("snakeBest", best); }
+        hud();
+      }
+
+      var DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+      function turn(name) {
+        if (state !== "playing") { start(); }
+        var d = DIRS[name];
+        var lastDir = queue.length ? queue[queue.length - 1] : dir;
+        if (d.x === -lastDir.x && d.y === -lastDir.y) return;   // no reversing into yourself
+        if (d.x === lastDir.x && d.y === lastDir.y) return;
+        if (queue.length < 3) queue.push(d);
+      }
+
+      function step() {
+        if (queue.length) dir = queue.shift();
+        var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        var hitsWall = head.x < 0 || head.y < 0 || head.x >= N || head.y >= N;
+        var eating = food && head.x === food.x && head.y === food.y;
+        var body = eating ? snake : snake.slice(0, -1);
+        var hitsSelf = body.some(function (s) { return s.x === head.x && s.y === head.y; });
+        if (hitsWall || hitsSelf) { over(); return; }
+        snake.unshift(head);
+        if (eating) {
+          score += 10;
+          stepMs = Math.max(65, stepMs - 2.5);
+          placeFood(); hud();
+        } else {
+          snake.pop();
+        }
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+
+      function overlay(c, title, sub, cta) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,0.0)";
+        ctx.textAlign = "center";
+        ctx.fillStyle = c.text;
+        ctx.font = "750 40px ui-sans-serif, -apple-system, Segoe UI, sans-serif";
+        ctx.fillText(title, SIZE / 2, SIZE / 2 - 22);
+        ctx.fillStyle = c.muted;
+        ctx.font = "500 17px ui-sans-serif, -apple-system, Segoe UI, sans-serif";
+        ctx.fillText(sub, SIZE / 2, SIZE / 2 + 12);
+        ctx.fillStyle = c.accent;
+        ctx.font = "600 15px ui-sans-serif, -apple-system, Segoe UI, sans-serif";
+        ctx.fillText(cta, SIZE / 2, SIZE / 2 + 42);
+        ctx.restore();
+      }
+
+      function draw() {
+        var c = palette();
+        ctx.clearRect(0, 0, SIZE, SIZE);
+
+        // checkerboard
+        ctx.fillStyle = c.border;
+        for (var x = 0; x < N; x++) for (var y = 0; y < N; y++)
+          if ((x + y) % 2 === 0) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+
+        // food
+        if (food) {
+          ctx.save();
+          ctx.shadowColor = "rgba(245,158,11,.6)"; ctx.shadowBlur = 12;
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath(); ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // snake (gradient from head to tail)
+        var len = snake.length;
+        snake.forEach(function (s, i) {
+          ctx.globalAlpha = 1 - (i / len) * 0.45;
+          ctx.fillStyle = i < len / 2 ? c.accent : c.accent2;
+          roundRect(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, 7);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // eyes on the head
+        var h = snake[0], cx = h.x * CELL + CELL / 2, cy = h.y * CELL + CELL / 2;
+        var ex = dir.y !== 0 ? 5 : 0, ey = dir.x !== 0 ? 5 : 0;
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(cx + dir.x * 4 - ex, cy + dir.y * 4 - ey, 2.6, 0, Math.PI * 2);
+        ctx.arc(cx + dir.x * 4 + ex, cy + dir.y * 4 + ey, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        var touch = matchMedia("(pointer: coarse)").matches;
+        if (state === "ready") overlay(c, "Snake", "Eat the dots · grow longer", touch ? "Tap or swipe to start" : "Press Space or an arrow key to start");
+        if (state === "paused") overlay(c, "Paused", "Take a breather", touch ? "Tap to resume" : "Press Space to resume");
+        if (state === "over") overlay(c, "Game over", "Score " + score + (newBest ? " · new best!" : " · best " + best), touch ? "Tap to play again" : "Press Space to play again");
+      }
+
+      var last = performance.now();
+      function frame(now) {
+        var dt = Math.min(250, now - last); last = now;
+        if (state === "playing") {
+          acc += dt;
+          while (acc >= stepMs && state === "playing") { acc -= stepMs; step(); }
+        }
+        draw();
+        requestAnimationFrame(frame);
+      }
+      reset();
+      requestAnimationFrame(frame);
+
+      // Keyboard (only while the Snake tab is showing)
+      var KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
+      addEventListener("keydown", function (e) {
+        if (Tabs.active() !== "snake") return;
+        var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        if (k === " " || k === "Enter") {
+          if (e.target.tagName === "BUTTON" && e.target !== cv) return;
+          e.preventDefault();
+          if (state === "playing") pause(); else start();
+          return;
+        }
+        if (KEYMAP[k]) {
+          var isLetter = k.length === 1;
+          if (isLetter && state !== "playing" && document.activeElement !== cv) return;
+          e.preventDefault();
+          turn(KEYMAP[k]);
+        }
+      });
+
+      // Touch: tap to start/pause, swipe to turn
+      var sx = 0, sy = 0, swiped = false;
+      cv.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; swiped = false; });
+      cv.addEventListener("pointermove", function (e) {
+        if (!e.buttons && e.pointerType === "mouse") return;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+        sx = e.clientX; sy = e.clientY; swiped = true;
+      });
+      cv.addEventListener("pointerup", function () {
+        if (swiped) return;
+        if (state === "playing") pause(); else start();
+      });
+
+      document.querySelectorAll(".dpad button").forEach(function (b) {
+        b.addEventListener("click", function () { turn(b.dataset.dir); });
+      });
+
+      document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
+      addEventListener("blur", pause);
+
+      return { pause: pause };
+    })();
+  </script>
+
+  <!-- Tic-tac-toe -->
+  <script>
+    (function () {
+      var boardEl = document.getElementById("ttt-board");
+      var statusEl = document.getElementById("ttt-status");
+      var youEl = document.getElementById("ttt-you");
+      var drawsEl = document.getElementById("ttt-draws");
+      var cpuEl = document.getElementById("ttt-cpu");
+      var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      var board, over, busy, level = "easy", youStart = true;
+      var tally = { you: store("tttYou"), draws: store("tttDraws"), cpu: store("tttCpu") };
+
+      var cells = [];
+      for (var i = 0; i < 9; i++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "ttt-cell"; b.dataset.i = i;
+        b.setAttribute("aria-label", "Square " + (i + 1));
+        b.addEventListener("click", onCell);
+        boardEl.appendChild(b); cells.push(b);
+      }
+
+      function winner(bd) {
+        for (var k = 0; k < LINES.length; k++) {
+          var l = LINES[k];
+          if (bd[l[0]] && bd[l[0]] === bd[l[1]] && bd[l[1]] === bd[l[2]]) return { mark: bd[l[0]], line: l };
+        }
+        return bd.every(Boolean) ? { mark: "draw", line: [] } : null;
+      }
+
+      function render() {
+        cells.forEach(function (c, i) {
+          c.textContent = board[i] || "";
+          c.className = "ttt-cell" + (board[i] ? " " + board[i].toLowerCase() : "");
+          c.disabled = !!board[i] || over || busy;
+          c.setAttribute("aria-label", "Square " + (i + 1) + (board[i] ? ", " + board[i] : ", empty"));
+        });
+        youEl.textContent = tally.you; drawsEl.textContent = tally.draws; cpuEl.textContent = tally.cpu;
+      }
+
+      function finish(w) {
+        over = true;
+        if (w.mark === "X") { tally.you++; store("tttYou", tally.you); statusEl.textContent = "You win! 🎉"; }
+        else if (w.mark === "O") { tally.cpu++; store("tttCpu", tally.cpu); statusEl.textContent = "Computer wins"; }
+        else { tally.draws++; store("tttDraws", tally.draws); statusEl.textContent = "It's a draw"; }
+        render();
+        w.line.forEach(function (i) { cells[i].classList.add("win"); });
+      }
+
+      // Minimax: perfect play for "hard"
+      function minimax(bd, turn, depth) {
+        var w = winner(bd);
+        if (w) return { score: w.mark === "O" ? 10 - depth : w.mark === "X" ? depth - 10 : 0 };
+        var best = { score: turn === "O" ? -Infinity : Infinity, move: -1 };
+        for (var i = 0; i < 9; i++) {
+          if (bd[i]) continue;
+          bd[i] = turn;
+          var r = minimax(bd, turn === "O" ? "X" : "O", depth + 1);
+          bd[i] = null;
+          if (turn === "O" ? r.score > best.score : r.score < best.score) best = { score: r.score, move: i };
+        }
+        return best;
+      }
+
+      function cpuMove() {
+        var empty = [];
+        board.forEach(function (v, i) { if (!v) empty.push(i); });
+        var move;
+        if (level === "hard") {
+          move = empty.length === 9 ? [0, 2, 4, 6, 8][(Math.random() * 5) | 0] : minimax(board.slice(), "O", 0).move;
+        } else {
+          // Easy: take a win if it sees one, sometimes blocks, otherwise random.
+          move = findLine("O");
+          if (move < 0 && Math.random() < 0.5) move = findLine("X");
+          if (move < 0) move = empty[(Math.random() * empty.length) | 0];
+        }
+        board[move] = "O";
+        busy = false;
+        var w = winner(board);
+        if (w) finish(w); else { statusEl.textContent = "Your move"; render(); }
+      }
+
+      function findLine(mark) {
+        for (var k = 0; k < LINES.length; k++) {
+          var l = LINES[k], vals = l.map(function (i) { return board[i]; });
+          if (vals.filter(function (v) { return v === mark; }).length === 2 && vals.indexOf(null) >= 0)
+            return l[vals.indexOf(null)];
+        }
+        return -1;
+      }
+
+      function computerTurn() {
+        busy = true; statusEl.textContent = "Computer is thinking…"; render();
+        setTimeout(cpuMove, 380);
+      }
+
+      function onCell(e) {
+        var i = +e.currentTarget.dataset.i;
+        if (board[i] || over || busy) return;
+        board[i] = "X";
+        var w = winner(board);
+        if (w) { finish(w); return; }
+        computerTurn();
+      }
+
+      function newGame() {
+        board = Array(9).fill(null); over = false; busy = false;
+        render();
+        if (youStart) { statusEl.textContent = "Your move"; }
+        else { computerTurn(); }
+        youStart = !youStart;   // take turns going first
+      }
+
+      document.getElementById("ttt-new").addEventListener("click", newGame);
+      document.querySelectorAll(".segmented button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          level = b.dataset.level;
+          document.querySelectorAll(".segmented button").forEach(function (o) { o.setAttribute("aria-checked", String(o === b)); });
+          youStart = true; newGame();
+        });
+      });
+
+      newGame();
+    })();
+
+    // Open the tab named in the URL (#snake or #tictactoe)
+    if (location.hash === "#tictactoe") Tabs.show("ttt");
+  </script>
+</body>
+</html>

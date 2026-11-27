@@ -288,6 +288,193 @@ section { padding-block: 2.5rem; }
 .contact h2 { margin: 0 0 0.25rem; font-size: 1.35rem; letter-spacing: -0.02em; }
 .contact p { margin: 0; color: var(--muted); }
 
+/* Have some fun */
+.fun-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform .2s, border-color .2s;
+}
+.fun-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.fun-card .tile-icon { margin: 0; }
+.fun-card .fun-text { flex: 1 1 14rem; }
+.fun-card h2 { margin: 0 0 0.15rem; font-size: 1.15rem; letter-spacing: -0.01em; }
+.fun-card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+/* ---------- Game page ---------- */
+.game-wrap { padding-block: 2rem 3rem; }
+.game-wrap h1 { margin-top: 0.75rem; font-size: clamp(2.2rem, 6vw, 3.4rem); }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.back-link:hover { color: var(--text); }
+.back-link svg { width: 1rem; height: 1rem; }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface);
+  font: 600 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+  color: var(--text);
+}
+.game-card {
+  max-width: 38rem;
+  margin-top: 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.hud {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.hud b { color: var(--text); font-variant-numeric: tabular-nums; margin-left: 0.25rem; }
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+}
+.game-card { max-width: 32rem; }
+section.game-panel { padding-block: 0; }
+.game-help { color: var(--muted); max-width: 40rem; margin: 1.25rem 0 0; }
+.game-help b { color: var(--text); }
+
+/* Tabs */
+.tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.tab {
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { background: var(--text); color: var(--bg); }
+
+/* Snake touch controls */
+.dpad {
+  display: none;
+  grid-template-columns: repeat(3, 3.5rem);
+  grid-template-areas: ". up ." "left down right";
+  gap: 0.5rem;
+  justify-content: center;
+  max-width: 32rem;
+  margin-top: 1rem;
+}
+.dpad button {
+  height: 3.5rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dpad button:active { background: var(--chip); }
+.dpad [data-dir="up"] { grid-area: up; }
+.dpad [data-dir="left"] { grid-area: left; }
+.dpad [data-dir="down"] { grid-area: down; }
+.dpad [data-dir="right"] { grid-area: right; }
+@media (pointer: coarse) { .dpad { display: grid; } }
+
+/* Tic-tac-toe */
+.ttt-card { max-width: 26rem; }
+.ttt-status {
+  padding: 1rem 1.1rem 0;
+  text-align: center;
+  font-weight: 600;
+  min-height: 1.6em;
+}
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+}
+.ttt-cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-solid);
+  color: var(--text);
+  font: 800 clamp(2rem, 9vw, 3rem)/1 ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: background .15s, transform .15s, border-color .15s;
+}
+.ttt-cell:not(:disabled):hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); transform: translateY(-1px); }
+.ttt-cell:disabled { cursor: default; }
+.ttt-cell.x { color: var(--accent); }
+.ttt-cell.o { color: var(--accent-2); }
+.ttt-cell.win { background: var(--chip); border-color: var(--accent); }
+.ttt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 1.1rem 1.1rem;
+}
+.ttt-controls .btn { border: 0; cursor: pointer; font-family: inherit; }
+.segmented {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.segmented button {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.segmented button[aria-checked="true"] { background: var(--chip); color: var(--text); }
+
 /* ---------- Footer ---------- */
 .site-footer { color: var(--muted); font-size: 0.88rem; }
 .site-footer .wrap { padding-block: 2.5rem 3rem; }
